@@ -189,8 +189,10 @@ for (const [w, h] of [[360, 640], [390, 720], [412, 900]]) {
   // the other one-square zone first (row 4, column 2): the steps follow that performer
   await S.dbl(22); await S.wait(1200); await bubble(2);
   check(await tut(S) === 1, '360x640: the other one-square zone also starts it, got ' + await tut(S));
-  await S.slide(20, 24); await bubble(3);
-  check(await tut(S) === 2, '360x640: slide across the row (past the performer) advances, got ' + await tut(S));
+  // cross the row one square at a time instead of sliding: the step must still move on once the row is done
+  for (const i of [20, 21, 23]) { await S.tap(i); await S.wait(450); check(await tut(S) === 1, '360x640: still on the row step after one tap'); }
+  await S.tap(24); await S.wait(800); await bubble(3);
+  check(await tut(S) === 2, '360x640: crossing the row square by square also advances, got ' + await tut(S));
   check(await page.evaluate(() => { const el = document.querySelector('#arws .arw.tglow'); return el && el.dataset.k === 'col' && el.dataset.i === '2'; }), 'step 3 points at the column of the first performer');
   await S.shot('tut3-alt');
   await page.locator('#arws .arw[data-k=col][data-i="2"]').dispatchEvent('pointerdown'); await S.wait(1100); await bubble(4);

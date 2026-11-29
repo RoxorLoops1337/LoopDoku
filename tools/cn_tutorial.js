@@ -31,8 +31,8 @@ const singles = (g) => { const cnt = {}; for (const k of g.region) cnt[k] = (cnt
 const firstRC = () => game.rc(TUT.first);
 const TUT_STEPS = [
   { txt: 's1', cell: (g) => singles(g)[0], done: (ev) => ev === 'place' },
-  { txt: 's2', cells: (g) => g.rowCells(firstRC().r).filter((i) => g.cells[i] === LD.CELL.EMPTY), done: (ev, d) => ev === 'stroke' && d.mode === 'mark' && d.count >= 2 },
-  { txt: 's3', arrow: () => ['col', firstRC().c], done: (ev) => ev === 'line' },
+  { txt: 's2', cells: (g) => g.rowCells(firstRC().r).filter((i) => g.cells[i] === LD.CELL.EMPTY), done: (ev, d) => (ev === 'stroke' && d.mode === 'mark' && d.count >= 2) || (ev === 'line' && d.mode === 'mark') },
+  { txt: 's3', arrow: () => ['col', firstRC().c], left: (g) => g.colCells(firstRC().c).filter((i) => g.cells[i] === LD.CELL.EMPTY), done: (ev) => ev === 'line' },
   { txt: 's4', cells: (g) => { const { r, c } = firstRC(), o = []; for (const [dr, dc] of [[-1, -1], [-1, 1], [1, -1], [1, 1]]) { const rr = r + dr, cc = c + dc; if (rr >= 0 && rr < g.n && cc >= 0 && cc < g.n && g.cells[g.idx(rr, cc)] === LD.CELL.EMPTY) o.push(g.idx(rr, cc)); } return o; },
     done: (ev, d) => ev === 'mark' && d.on && (d.source === 'tap' || d.source === 'drag') },
   { txt: 's5', cell: (g) => singles(g).find((i) => g.cells[i] !== LD.CELL.PIECE), done: (ev) => ev === 'place' },
@@ -114,7 +114,9 @@ function startTutorial() {
     if (ev === 'win') { tutDone(); setTimeout(tutEnd, 300); return; }
     if (ev === 'place' && TUT.first < 0) TUT.first = d.i;
     const st = TUT_STEPS[TUT.step];
-    if (st && st.done(ev, d)) { const nx = TUT.step + 1; TUT.step = -1; setTimeout(() => tutGo(nx), ev === 'place' || ev === 'line' ? 700 : 300); }
+    const left = st && (st.left || st.cells);
+    const cleared = ev === 'mark' && left && !left(gm).length;   // every square of this step already crossed
+    if (st && (st.done(ev, d) || cleared)) { const nx = TUT.step + 1; TUT.step = -1; setTimeout(() => tutGo(nx), ev === 'place' || ev === 'line' ? 700 : 300); }
   });
   tutGo(0);
 }
